@@ -26,6 +26,7 @@ const Cp = () => {
   const [leetcodeLeaderboard, setLeetcodeLeaderboard] = useState([]);
   const [codechefLeaderboard, setCodechefLeaderboard] = useState([]);
   const [githubLeaderboard, setGithubLeaderboard] = useState([]);
+  const [podiumLeaderboard, setPodiumLeaderboard] = useState([]);
   const [totalProfiles, setTotalProfiles] = useState(0);
   const [loading, setLoading] = useState(false); // Loader state
   const [isError, setIsError] = useState(false);
@@ -75,6 +76,20 @@ const Cp = () => {
 
         const { data, totalProfiles } = response.data;
         setTotalProfiles(totalProfiles || data.length);
+
+        // The podium always represents the first three results for the current
+        // platform, ranking, and filters, regardless of the table's page.
+        const podiumParams = new URLSearchParams(params);
+        podiumParams.set("page", "1");
+        podiumParams.set("limit", "3");
+        try {
+          const podiumResponse = await getProfiles(podiumParams);
+          if (podiumResponse.success) {
+            setPodiumLeaderboard(podiumResponse.data.data || []);
+          }
+        } catch (podiumError) {
+          console.error("Error fetching leaderboard podium:", podiumError);
+        }
 
         // Update the appropriate leaderboard based on platform
         const currentPlatform = params.get("platform") || activePlatform;
@@ -299,7 +314,7 @@ const Cp = () => {
             <div className="w-full overflow-hidden">
               {activePlatform === "codeforces" && (
                 <>
-                  <LeaderboardPodium data={codeforcesLeaderboard} platform="codeforces" />
+                  <LeaderboardPodium data={podiumLeaderboard} platform="codeforces" />
                   <RatingLegend platform="codeforces" />
                   <SortableTable
                     columns={columns.codeforces}
@@ -314,7 +329,7 @@ const Cp = () => {
 
               {activePlatform === "leetcode" && (
                 <>
-                  <LeaderboardPodium data={leetcodeLeaderboard} platform="leetcode" />
+                  <LeaderboardPodium data={podiumLeaderboard} platform="leetcode" />
                   <RatingLegend platform="leetcode" />
                   <SortableTable
                     columns={columns.leetcode}
@@ -329,7 +344,7 @@ const Cp = () => {
 
               {activePlatform === "codechef" && (
                 <>
-                  <LeaderboardPodium data={codechefLeaderboard} platform="codechef" />
+                  <LeaderboardPodium data={podiumLeaderboard} platform="codechef" />
                   <RatingLegend platform="codechef" />
                   <SortableTable
                     columns={columns.codechef}
@@ -344,7 +359,7 @@ const Cp = () => {
 
               {activePlatform === "github" && (
                 <>
-                  <LeaderboardPodium data={githubLeaderboard} platform="github" />
+                  <LeaderboardPodium data={podiumLeaderboard} platform="github" />
                   <RatingLegend platform="github" />
                   <SortableTable
                     columns={columns.github}
